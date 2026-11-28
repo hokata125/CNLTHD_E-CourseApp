@@ -1,5 +1,3 @@
-from idlelib.debugobj_r import remote_object_tree_item
-
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import ImageField
