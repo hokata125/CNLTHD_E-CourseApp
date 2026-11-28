@@ -52,3 +52,17 @@ class Tag (BaseModel):
 
     def __str__(self):
         return self.name
+
+class Interaction(BaseModel):
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    class Meta:
+        abstract = True
+
+class Comment(Interaction):
+    content = models.TextField()
+
+class Like(Interaction):
+    class Meta:
+        unique_together = ('user', 'lesson')
