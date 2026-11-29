@@ -2,7 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import ImageField
 from ckeditor.fields import RichTextField
-
+from cloudinary.models import CloudinaryField
 
 # Create your models here.
 class User(AbstractUser):
@@ -25,7 +25,7 @@ class Category(BaseModel):
 class Course(BaseModel):
     subject = models.CharField(max_length=255)
     description = models.TextField()
-    image = models.ImageField(upload_to='courses/%Y/%d-%m/')
+    image = models.ImageField(upload_to='courses/%Y/%d-%m/') #CloudinaryField()
 
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
 
@@ -38,7 +38,7 @@ class Course(BaseModel):
 class Lesson(BaseModel):
     subject = models.CharField(max_length=255)
     content = RichTextField()
-    image = ImageField(upload_to='lessons/%Y/%d-%m/')
+    image = ImageField(upload_to='lessons/%Y/%d-%m/') #CloudinaryField()
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
     tags = models.ManyToManyField('Tag')
 

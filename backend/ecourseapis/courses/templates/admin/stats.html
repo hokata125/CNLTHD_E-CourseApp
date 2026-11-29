@@ -2,8 +2,8 @@
 {% block content %}
 <h1>THỐNG KÊ THÔNG TIN CÁC KHOÁ HỌC</h1>
 <ul>
-    {% for c in stats %}
-    <li><strong>{{ c.name }}</strong> có {{ c.count }} khóa học</li>
+    {% for s in stats %}
+    <li><strong>{{ s.name }}</strong> có {{ s.count }} khóa học</li>
     {% endfor %}
 </ul>
 
@@ -16,9 +16,9 @@
 <script>
     let labels = [];
     let data = [];
-    {% for c in stats %}
-    labels.push('{{ c.name }}');
-    data.push({{ c.count }});
+    {% for s in stats %}
+    labels.push('{{ s.name }}');
+    data.push({{ s.count }});
     {% endfor %}
     window.onload = function() {
         const ctx = document.getElementById('myChart');

@@ -39,7 +39,7 @@ class MyAdminSite(admin.AdminSite):
         ] + super().get_urls()
 
     def stats_view(self, request):
-        stats = Category.objects.annotate(count=Count('course')).values('id', 'name', 'count')
+        stats = Category.objects.annotate(count=Count('course__id')).values('id', 'name', 'count')
         return TemplateResponse(request, 'admin/stats.html',
                                 {'stats': stats},)
 
