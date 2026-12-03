@@ -1,9 +1,11 @@
-from rest_framework import viewsets, generics
+from rest_framework import viewsets, generics, parsers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from courses.models import Category, Course, Lesson
-from courses.serializers import CategorySerializer, CourseSerializer, LessonSerializer, LessonDetailSerializer
+from courses import paginators
+from courses.models import Category, Course, Lesson, User
+from courses.serializers import CategorySerializer, CourseSerializer, LessonSerializer, LessonDetailSerializer, \
+    CommentSerializer, UserSerializer
 from courses.paginators import CoursePaginator, LessonPaginator
 
 
@@ -40,3 +42,20 @@ class LessonViewSet(viewsets.ViewSet, generics.RetrieveAPIView):
     serializer_class = LessonDetailSerializer
     pagination_class = LessonPaginator
 
+    @action(methods=['get'], url_path='comments', detail=True)
+    def get_comments(self, request, pk):
+        comments = self.get_object().comment_set.select_related('user').filter(active=True)
+
+        p = paginators.CommentPaginator()
+        page = p.paginate_queryset(comments, self.request)
+        if page is not None:
+            serializer = CommentSerializer(page, many=True)
+
+            return p.get_paginated_response(serializer.data)
+
+        return Response(CommentSerializer(comments, many=True).data)
+
+class UserViewSet(viewsets.ViewSet, generics.CreateAPIView):
+    queryset = User.objects.filter(is_active=True)
+    serializer_class = UserSerializer
+    parser_classes = [parsers.MultiPartParser]

@@ -79,14 +79,14 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'ecourseapis.wsgi.application'
 
-# import cloudinary
-# import cloudinary.uploader
-# import cloudinary.api
-# cloudinary.config(
-#   	cloud_name = "your_cloud_name",
-#   	api_key = "your_api_key",
-#   	api_secret = "your_api_secret"
-# )
+import cloudinary
+import cloudinary.uploader
+import cloudinary.api
+cloudinary.config(
+  	cloud_name = "dcf2a9fhh",
+  	api_key = "717698739818743",
+  	api_secret = "oju9J_Lznf_6wUbTT7tEkGbV7dQ"
+)
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases

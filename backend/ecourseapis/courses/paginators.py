@@ -5,3 +5,6 @@ class CoursePaginator(PageNumberPagination):
 
 class LessonPaginator(PageNumberPagination):
     page_size = 3
+
+class CommentPaginator(PageNumberPagination):
+    page_size = 10

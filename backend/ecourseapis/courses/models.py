@@ -1,12 +1,11 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
-from django.db.models import ImageField
 from ckeditor.fields import RichTextField
 from cloudinary.models import CloudinaryField
 
 # Create your models here.
 class User(AbstractUser):
-    pass
+    avatar = CloudinaryField(null=True)
 
 class BaseModel(models.Model):
     created_date = models.DateTimeField(auto_now_add=True, null=True)
@@ -25,7 +24,7 @@ class Category(BaseModel):
 class Course(BaseModel):
     subject = models.CharField(max_length=255)
     description = models.TextField()
-    image = models.ImageField(upload_to='courses/%Y/%d-%m/') #CloudinaryField()
+    image = CloudinaryField(null=True)
 
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
 
@@ -38,7 +37,7 @@ class Course(BaseModel):
 class Lesson(BaseModel):
     subject = models.CharField(max_length=255)
     content = RichTextField()
-    image = ImageField(upload_to='lessons/%Y/%d-%m/') #CloudinaryField()
+    image = CloudinaryField(null=True)
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
     tags = models.ManyToManyField('Tag')
 
@@ -60,6 +59,9 @@ class Interaction(BaseModel):
 
 class Comment(Interaction):
     content = models.TextField()
+
+    def __str__(self):
+        return self.content
 
 class Like(Interaction):
     class Meta:
