@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'ckeditor_uploader',
     'rest_framework',
     'drf_yasg',
+    'oauth2_provider',
 
 ]
 
@@ -101,10 +102,19 @@ DATABASES = {
     }
 }
 
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'oauth2_provider.contrib.rest_framework.OAuth2Authentication',
+    )
+}
+
 import pymysql
 pymysql.install_as_MySQLdb()
 
 AUTH_USER_MODEL = 'courses.User'
+
+CLIENT_ID = 'TZc0ZLTcAAXe5HRHW0oquzdaq4Q63sFZinajviGe'
+CLIENT_SECRET = 'YiFBwgAYF9uzCnpGQ8GWHKADpjUETV9kd5ZsvPn54BQ3oIlJrhDDkY25hYzVrXxnLxRnQvLhJGYDltEmU4kAIgSVffd8UsTQu8KXwHFnk8oQHXWB3jXmW74VvC9WxdWK'
 
 
 # Password validation

@@ -1,10 +1,22 @@
 from courses.models import *
 from rest_framework import serializers
 
-class UserSerializer(serializers.ModelSerializer):
+class SimpleUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'first_name', 'last_name', 'email', 'username', 'password', 'avatar']
+        fields = ['first_name', 'last_name', 'email', 'avatar']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.avatar:
+            data['avatar'] = instance.avatar.url
+
+        return data
+
+class UserSerializer(SimpleUserSerializer):
+    class Meta:
+        model = SimpleUserSerializer.Meta.model
+        fields = SimpleUserSerializer.Meta.fields + ['id', 'username', 'password']
         extra_kwargs = {'password': {'write_only': True}}
 
     def create(self, validated_data):
@@ -13,12 +25,6 @@ class UserSerializer(serializers.ModelSerializer):
         user.save()
         return user
 
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        if instance.avatar:
-            data['avatar'] = instance.avatar.url
-
-        return data
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -69,7 +75,8 @@ class LessonDetailSerializer(LessonSerializer):
 class CommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment
-        fields = ['id', 'content', 'created_date', 'updated_date', 'user']
+        fields = ['id', 'content', 'created_date', 'updated_date', 'user', 'lesson']
+        extra_kwargs = {'lesson':{'write_only': True}}
 
     def to_representation(self, instance):
         data = super().to_representation(instance)

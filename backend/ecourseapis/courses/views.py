@@ -1,11 +1,11 @@
-from rest_framework import viewsets, generics, parsers
+from rest_framework import viewsets, generics, parsers, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from courses import paginators
 from courses.models import Category, Course, Lesson, User
 from courses.serializers import CategorySerializer, CourseSerializer, LessonSerializer, LessonDetailSerializer, \
-    CommentSerializer, UserSerializer
+    CommentSerializer, UserSerializer, SimpleUserSerializer
 from courses.paginators import CoursePaginator, LessonPaginator
 
 
@@ -42,8 +42,25 @@ class LessonViewSet(viewsets.ViewSet, generics.RetrieveAPIView):
     serializer_class = LessonDetailSerializer
     pagination_class = LessonPaginator
 
-    @action(methods=['get'], url_path='comments', detail=True)
+    def get_permissions(self):
+        if self.action in ['get_comments'] and self.request.method.__eq__('POST'):
+            return [permissions.IsAuthenticated()]
+
+        return [permissions.AllowAny()]
+
+    @action(methods=['get', 'post'], url_path='comments', detail=True)
     def get_comments(self, request, pk):
+        if request.method.__eq__('POST'):
+            s = CommentSerializer(data={
+                'content': request.data.get('content'),
+                'user': request.user.pk,
+                'lesson': pk
+            })
+            s.is_valid(raise_exception=True)
+            c = s.save()
+
+            return Response(CommentSerializer(c).data, status=status.HTTP_201_CREATED)
+
         comments = self.get_object().comment_set.select_related('user').filter(active=True)
 
         p = paginators.CommentPaginator()
@@ -59,3 +76,13 @@ class UserViewSet(viewsets.ViewSet, generics.CreateAPIView):
     queryset = User.objects.filter(is_active=True)
     serializer_class = UserSerializer
     parser_classes = [parsers.MultiPartParser]
+
+    @action(methods=['get', 'patch'], url_path='current-user', detail=False, permission_classes = [permissions.IsAuthenticated])
+    def get_current_user(self, request):
+        u = request.user
+        if request.method.__eq__('PATCH'):
+            s = SimpleUserSerializer(u, data=request.data)
+            s.is_valid(raise_exception=True)
+            u = s.save()
+
+        return Response(UserSerializer(u).data)
