@@ -2,8 +2,8 @@ from rest_framework import viewsets, generics, parsers, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from courses import paginators
-from courses.models import Category, Course, Lesson, User
+from courses import paginators, perms
+from courses.models import Category, Course, Lesson, User, Comment, Like
 from courses.serializers import CategorySerializer, CourseSerializer, LessonSerializer, LessonDetailSerializer, \
     CommentSerializer, UserSerializer, SimpleUserSerializer
 from courses.paginators import CoursePaginator, LessonPaginator
@@ -43,7 +43,7 @@ class LessonViewSet(viewsets.ViewSet, generics.RetrieveAPIView):
     pagination_class = LessonPaginator
 
     def get_permissions(self):
-        if self.action in ['get_comments'] and self.request.method.__eq__('POST'):
+        if self.action in ['get_comments', 'like'] and self.request.method.__eq__('POST'):
             return [permissions.IsAuthenticated()]
 
         return [permissions.AllowAny()]
@@ -62,7 +62,6 @@ class LessonViewSet(viewsets.ViewSet, generics.RetrieveAPIView):
             return Response(CommentSerializer(c).data, status=status.HTTP_201_CREATED)
 
         comments = self.get_object().comment_set.select_related('user').filter(active=True)
-
         p = paginators.CommentPaginator()
         page = p.paginate_queryset(comments, self.request)
         if page is not None:
@@ -71,6 +70,17 @@ class LessonViewSet(viewsets.ViewSet, generics.RetrieveAPIView):
             return p.get_paginated_response(serializer.data)
 
         return Response(CommentSerializer(comments, many=True).data)
+
+    @action(methods=['post'], url_path='like', detail=True)
+    def like(self, request, pk):
+        li, created = Like.objects.get_or_create(lesson_id=pk, user_id=request.user.pk)
+
+        if not created:
+            li.active = not li.active
+
+        li.save()
+
+        return Response(LessonDetailSerializer(self.get_object(), context={'request': request}).data, status=status.HTTP_200_OK)
 
 class UserViewSet(viewsets.ViewSet, generics.CreateAPIView):
     queryset = User.objects.filter(is_active=True)
@@ -86,3 +96,8 @@ class UserViewSet(viewsets.ViewSet, generics.CreateAPIView):
             u = s.save()
 
         return Response(UserSerializer(u).data)
+
+class CommentViewSet(viewsets.ViewSet, generics.DestroyAPIView):
+    queryset = Comment.objects.filter(active=True)
+    serializer_class = CommentSerializer
+    permission_classes = [perms.CommentOwner]
