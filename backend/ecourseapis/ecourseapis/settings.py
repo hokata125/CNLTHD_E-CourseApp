@@ -28,7 +28,7 @@ SECRET_KEY = 'django-insecure-2(n7cv-n0-sqi%(@vza=k8&^e@ipb2_3n&j+b8y+9s5pps1ac#
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['169.254.216.128']
 
 
 # Application definition
@@ -46,12 +46,14 @@ INSTALLED_APPS = [
     'rest_framework',
     'drf_yasg',
     'oauth2_provider',
-
+    'corsheaders',
 ]
 
 CKEDITOR_UPLOAD_PATH = "ckeditors/lessons/"
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
+    'django.middleware.common.CommonMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -61,6 +63,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+CORS_ALLOWED_ALL_ORIGINS = True
 ROOT_URLCONF = 'ecourseapis.urls'
 
 TEMPLATES = [
@@ -108,13 +111,15 @@ REST_FRAMEWORK = {
     )
 }
 
+OAUTH2_PROVIDER = {'OAUTH2_BACKEND_CLASS': 'oauth2_provider.oauth2_backends.JSONOAuthLibCore'}
+
 import pymysql
 pymysql.install_as_MySQLdb()
 
 AUTH_USER_MODEL = 'courses.User'
 
-CLIENT_ID = 'WTcvatv1nGPeLw8TQhnJnCSeOMCxKnAf0erx82IT'
-CLIENT_SECRET = 'OTCjX7WeqYYCIIRUARF8CRyZjp1RzGsJm0C6nepaBuzWnmKiFH72zg9hFcGQycBL9ABW1OJF9OxA6p2NBDtDtPHhtwOgqzQ9Q8mEpIaGIe01lK7ODu1CvNw6faRRuMRB'
+CLIENT_ID = 'PQasPJQpEzQ3owZB5slNLvqsy4Hl1Gwmh8Ye3820' #'WTcvatv1nGPeLw8TQhnJnCSeOMCxKnAf0erx82IT'
+CLIENT_SECRET = '5YhBVz0KnBPftXGX81c8CVlndtRQa5DjR4oY8nFAu0EtpHBmesDmcBtsoZ1CyHGPikEvSne7cEfSy4YvJhOG1TSMyyZA3KjmtfFSPXNzoMph2sSWXkfUUznu0KASaWHq' #'OTCjX7WeqYYCIIRUARF8CRyZjp1RzGsJm0C6nepaBuzWnmKiFH72zg9hFcGQycBL9ABW1OJF9OxA6p2NBDtDtPHhtwOgqzQ9Q8mEpIaGIe01lK7ODu1CvNw6faRRuMRB'
 
 
 # Password validation
